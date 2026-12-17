@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reframe – change a video’s aspect ratio</title>
-<meta name="claude:search" content="Reframe is a batch video aspect ratio converter that runs in the browser. Drop in one or many videos, pick a ratio such as 9:16, 1:1 or 16:9, choose crop, blurred edges or bars, step through the queue with next and previous, then export them all. Dark teal and koi-orange look. Similar to a bulk video resizer or social media video cropper.">
+<meta name="claude:search" content="Reframe is a batch video aspect ratio converter that runs in the browser. Drop in one or many videos, pick a ratio such as 9:16, 1:1 or 16:9, choose crop, blurred edges or bars, step through the queue with next and previous, then export them all. Dark teal and koi-orange look with an animated ASCII koi pond background. Similar to a bulk video resizer or social media video cropper.">
+<link rel="icon" href="koi-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -18,13 +19,14 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *{box-sizing:border-box}
 body{margin:0;height:100%;overflow:hidden;background:radial-gradient(60% 50% at 18% 6%,rgba(125,255,178,.11),transparent 70%),radial-gradient(50% 60% at 96% 100%,rgba(236,74,43,.14),transparent 70%),var(--bg);color:var(--ink);font:400 14px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px 16px 14px}
+#pond{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px 16px 14px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:.4em}
-h1::before{content:"";width:.55em;height:.8em;background:linear-gradient(160deg,var(--koi),#ff8a4c);border-radius:2px;box-shadow:0 0 18px rgba(236,74,43,.5)}
+h1::before{content:"";width:1.25em;height:1.25em;background:var(--mark) center/contain no-repeat}
 header p{margin:0;color:var(--muted);font-size:.82rem;text-align:right}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-height:0}
-.stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px;background:radial-gradient(80% 70% at 50% 35%,#0e2e28,#020504 78%);border:1px solid #1f3a33;border-radius:4px;padding:10px}
+.stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px;background:radial-gradient(80% 70% at 50% 35%,rgba(14,46,40,.72),rgba(2,5,4,.84) 78%);border:1px solid #1f3a33;border-radius:4px;padding:10px}
 .view{min-height:0;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer;background:transparent}
 .drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--muted);border:1px dashed var(--teal);border-radius:3px;cursor:pointer}
@@ -37,7 +39,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;curso
 .bar{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
 .bar input{flex:1}
 .qname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.panel{min-height:0;background:rgba(11,20,17,.78);backdrop-filter:blur(8px);border:1px solid #1f3a33;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:11px;overflow:hidden}
+.panel{min-height:0;background:rgba(11,20,17,.74);backdrop-filter:blur(5px);border:1px solid #1f3a33;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:11px;overflow:hidden}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend,.lbl{font-size:.8rem;color:var(--muted);margin:0 0 5px;padding:0}
 .seg{display:grid;gap:4px}
@@ -84,6 +86,7 @@ input[type=range]{width:100%;accent-color:var(--koi);margin:0}
 </style>
 </head>
 <body>
+<canvas id="pond" aria-hidden="true"></canvas>
 <div class="app">
   <header>
     <h1>Reframe</h1>
@@ -366,6 +369,161 @@ input[type=range]{width:100%;accent-color:var(--koi);margin:0}
   $('unfolder').onclick=function(){st.dir=null;folderUi()};
   $('export').onclick=function(){runExport(st.files.map(function(_,i){return i}))};
   $('one').onclick=function(){runExport([st.idx])};
+
+  /* ASCII koi icon: favicon and wordmark */
+  (function(){
+    var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='#0b1411'/><g font-family='monospace' font-weight='700' font-size='6.6'><text x='0' y='3.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'> . .  </tspan><tspan fill='#ff8c5a'>-;</tspan><tspan fill='#244f46'>. . ..  </tspan></text><text x='0' y='7.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>.     </tspan><tspan fill='#ff8c5a'>.-: </tspan><tspan fill='#244f46'>.  .. </tspan></text><text x='0' y='11.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'> .   </tspan><tspan fill='#ff8c5a'>.</tspan><tspan fill='#e8e4da'>=%</tspan><tspan fill='#ff8c5a'>*</tspan><tspan fill='#ec4a2b'>+</tspan><tspan fill='#ff8c5a'>- </tspan><tspan fill='#244f46'>... </tspan></text><text x='0' y='15.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#be301c'>    .</tspan><tspan fill='#ff8c5a'>#</tspan><tspan fill='#e8e4da'>@@</tspan><tspan fill='#ff8c5a'>%</tspan><tspan fill='#e8e4da'>@@#    </tspan></text><text x='0' y='19.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#ec4a2b'>    =</tspan><tspan fill='#ff8c5a'>#</tspan><tspan fill='#e8e4da'>@@</tspan><tspan fill='#ff8c5a'>@</tspan><tspan fill='#e8e4da'>@@@</tspan><tspan fill='#be301c'>:  </tspan><tspan fill='#244f46'>.</tspan></text><text x='0' y='23.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>  .</tspan><tspan fill='#ff8c5a'>:</tspan><tspan fill='#e8e4da'>@@</tspan><tspan fill='#ff8c5a'>%</tspan><tspan fill='#e8e4da'>@</tspan><tspan fill='#ff8c5a'>*+</tspan><tspan fill='#e8e4da'>*</tspan><tspan fill='#be301c'>;</tspan><tspan fill='#e8e4da'>, </tspan><tspan fill='#244f46'>. </tspan></text><text x='0' y='27.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#e8e4da'>   =@@</tspan><tspan fill='#ff8c5a'>+=.       </tspan></text><text x='0' y='31.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#ff8c5a'>  ;</tspan><tspan fill='#ec4a2b'>-</tspan><tspan fill='#ff8c5a'>%#=.</tspan><tspan fill='#244f46'>.       </tspan></text><text x='0' y='35.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>. .</tspan><tspan fill='#be301c'>.</tspan><tspan fill='#ff8c5a'>#</tspan><tspan fill='#ec4a2b'>=</tspan><tspan fill='#ff8c5a'>;</tspan><tspan fill='#244f46'>.. .   . </tspan></text><text x='0' y='39.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#ec4a2b'>    =</tspan><tspan fill='#ff8c5a'>*.     </tspan><tspan fill='#244f46'>..  </tspan></text><text x='0' y='43.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>   .</tspan><tspan fill='#ec4a2b'>.</tspan><tspan fill='#ffa03c'>%</tspan><tspan fill='#ff8c5a'>=        </tspan><tspan fill='#244f46'>.</tspan></text><text x='0' y='47.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#ec4a2b'>     .+=</tspan><tspan fill='#ff8c5a'>:, </tspan><tspan fill='#244f46'>. ...</tspan></text><text x='0' y='51.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>. ....</tspan><tspan fill='#ff8c5a'>,==--: </tspan><tspan fill='#244f46'>.  </tspan></text><text x='0' y='55.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>.   . </tspan><tspan fill='#ff8c5a'>,====-:   </tspan></text><text x='0' y='59.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'>..   .</tspan><tspan fill='#ff8c5a'>,--;::</tspan><tspan fill='#244f46'>.  .</tspan></text><text x='0' y='63.6' textLength='64' lengthAdjust='spacing' xml:space='preserve'><tspan fill='#244f46'> .     </tspan><tspan fill='#ff8c5a'>-=, </tspan><tspan fill='#244f46'>.    </tspan></text></g></svg>";
+    var href='data:image/svg+xml,'+encodeURIComponent(svg);
+    var l=document.querySelector('link[rel=icon]')||document.createElement('link');
+    l.rel='icon';l.type='image/svg+xml';l.href=href;document.head.appendChild(l);
+    document.documentElement.style.setProperty('--mark','url("'+href+'")');
+  })();
+
+  /* ASCII koi pond background: koi are painted as shapes, then converted to colored ASCII */
+  (function(){
+    var pc=$('pond'),pg=pc.getContext('2d'),wc=document.createElement('canvas'),wg=wc.getContext('2d');
+    var lc=document.createElement('canvas'),lg=lc.getContext('2d',{willReadFrequently:true});
+    var W=0,H=0,dpr=1,fs=11,cw=7,chh=11,cols=0,rows=0,koi=[],last=0,wt=-999;
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var RAMP=' .,:;-=+*#%@',N=14,Bk=[],used=[],FS=[];
+    var PROF=[.9,1.5,1.9,2.1,2.1,2.0,1.8,1.6,1.35,1.1,.9,.75,.65,.6];
+    var PAL={o:[[150,40,25],[236,74,43],[255,140,90]],c:[[150,146,136],[232,228,218],[255,252,240]],g:[[170,100,30],[255,160,60],[255,210,120]],s:[[10,12,14],[34,38,40],[80,88,90]]};
+    var PS={};Object.keys(PAL).forEach(function(k){PS[k]=PAL[k].map(function(c){return 'rgb('+c[0]+','+c[1]+','+c[2]+')'})});
+    for(var q=0;q<512;q++){Bk[q]=[];FS[q]='rgba('+(((q>>6)&7)*36+18)+','+(((q>>3)&7)*36+18)+','+((q&7)*36+18)+',.85)'}
+    function rnd(a,b){return a+Math.random()*(b-a)}
+    function pattern(type){
+      var out=[],c=(type===1||type===3)?'c':type===2?'g':'o';
+      for(var i=0;i<N;i++){
+        if(Math.random()<(type===0?.12:.38)){
+          c=type===0?(c==='o'?'c':'o'):type===2?(c==='g'?'o':'g'):type===3?['c','o','s'][(Math.random()*3)|0]:(c==='c'?'o':'c');
+        }
+        out.push(c);
+      }
+      return out;
+    }
+    function mk(x,y){
+      var s=Math.random()<.35?rnd(.65,1):rnd(1.1,2.3),a=rnd(0,6.283),u=7*s,type=Math.floor(rnd(0,4));
+      var k={a:a,u:u,sp:rnd(.45,.85)*Math.sqrt(s),ph:rnd(0,9),pts:[],col:pattern(type)};
+      for(var i=0;i<N;i++)k.pts.push({x:x-Math.cos(a)*i*u*1.35,y:y-Math.sin(a)*i*u*1.35});
+      return k;
+    }
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=window.innerHeight;
+      fs=11;while((W/(fs*.6))*(H/fs)>36000)fs++;
+      pc.width=wc.width=Math.round(W*dpr);pc.height=wc.height=Math.round(H*dpr);
+      pg.setTransform(dpr,0,0,dpr,0,0);wg.setTransform(dpr,0,0,dpr,0,0);
+      pg.font='700 '+fs+'px monospace';cw=pg.measureText('M').width||fs*.6;chh=fs;
+      cols=Math.ceil(W/cw)+1;rows=Math.ceil(H/chh)+1;lc.width=cols;lc.height=rows;
+      lg.setTransform(1/cw,0,0,1/chh,0,0);wt=-999;
+      if(!koi.length){
+        var n=Math.max(10,Math.min(14,Math.round(W*H/130000))),i;
+        
+        
+        for(i=0;i<n;i++)koi.push(mk(rnd(0,W),rnd(0,H)));
+      }
+    }
+    function step(k,dt,t){
+      var m=-120,h=k.pts[0];
+      koi.forEach(function(o){
+        if(o===k)return;
+        var rx=h.x-o.pts[0].x,ry=h.y-o.pts[0].y,dd=Math.hypot(rx,ry);
+        if(dd<170){var da=Math.atan2(ry,rx)-k.a;da=Math.atan2(Math.sin(da),Math.cos(da));k.a+=Math.max(-.012*dt,Math.min(.012*dt,da))*(1-dd/170)}
+      });
+      k.a+=Math.sin(t*.0006+k.ph)*.016*dt+Math.sin(t*.0017+k.ph*2)*.005*dt;
+      if(h.x<m||h.x>W-m||h.y<m||h.y>H-m){
+        var d=Math.atan2(H/2-h.y,W/2-h.x)-k.a;d=Math.atan2(Math.sin(d),Math.cos(d));
+        k.a+=Math.max(-.03*dt,Math.min(.03*dt,d));
+      }
+      h.x+=Math.cos(k.a)*k.sp*dt;h.y+=Math.sin(k.a)*k.sp*dt;
+      var L=k.u*1.35;
+      for(var i=1;i<N;i++){
+        var p=k.pts[i],q=k.pts[i-1],dx=p.x-q.x,dy=p.y-q.y,dd=Math.hypot(dx,dy)||1;
+        p.x=q.x+dx/dd*L;p.y=q.y+dy/dd*L;
+      }
+    }
+    function disk(g,x,y,r){g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()}
+    function paint(g,k,t){
+      var u=k.u,P=[],i;
+      for(i=0;i<N;i++){
+        var p=k.pts[i],q=i?k.pts[i-1]:null,ang=q?Math.atan2(q.y-p.y,q.x-p.x):k.a,px=-Math.sin(ang),py=Math.cos(ang);
+        var sw=Math.sin(t*.0025-i*.5)*i*.045*u;
+        P.push({x:p.x+px*sw,y:p.y+py*sw,a:ang,px:px,py:py,r:PROF[i]*u*.85,c:k.col[i]});
+      }
+      /* tail */
+      var b=P[N-1],e=P[N-2],td=Math.atan2(b.y-e.y,b.x-e.x)+Math.sin(t*.003)*.16;
+      var dx=Math.cos(td),dy=Math.sin(td),tx=-dy,ty=dx,Lt=u*5.2,Wt=u*3,rb=b.r*.8;
+      var ex=b.x+dx*Lt,ey=b.y+dy*Lt,mx=b.x+dx*Lt*.7,my=b.y+dy*Lt*.7,cx=b.x+dx*Lt*.5,cy=b.y+dy*Lt*.5;
+      g.fillStyle='rgba(255,150,85,.5)';g.beginPath();
+      g.moveTo(b.x-tx*rb,b.y-ty*rb);
+      g.quadraticCurveTo(cx-tx*Wt*1.1,cy-ty*Wt*1.1,ex-tx*Wt,ey-ty*Wt);
+      g.quadraticCurveTo(ex-tx*Wt*.4,ey-ty*Wt*.4,mx,my);
+      g.quadraticCurveTo(ex+tx*Wt*.4,ey+ty*Wt*.4,ex+tx*Wt,ey+ty*Wt);
+      g.quadraticCurveTo(cx+tx*Wt*1.1,cy+ty*Wt*1.1,b.x+tx*rb,b.y+ty*rb);
+      g.closePath();g.fill();
+      g.strokeStyle='rgba(255,215,160,.45)';g.lineWidth=Math.max(1,u*.14);
+      [-.85,-.45,0,.45,.85].forEach(function(f){g.beginPath();g.moveTo(b.x,b.y);g.lineTo(ex+tx*Wt*f,ey+ty*Wt*f);g.stroke()});
+      /* fins */
+      function fin(A,side,len,wid,fl){
+        var rot=A.a+Math.PI-side*(.75+fl),ox=A.x+A.px*side*A.r*.8,oy=A.y+A.py*side*A.r*.8;
+        g.beginPath();g.ellipse(ox+Math.cos(rot)*len/2,oy+Math.sin(rot)*len/2,len/2,wid/2,rot,0,6.2832);g.fill();
+      }
+      g.fillStyle='rgba(255,175,105,.55)';
+      [-1,1].forEach(function(s){fin(P[3],s,u*3.4,u*1.2,Math.sin(t*.003+s)*.12);fin(P[8],s,u*2,u*.8,Math.sin(t*.003+s*2)*.1)});
+      /* body: dark rim, base, light core */
+      var S=[];
+      for(i=0;i<N;i++){
+        var A=P[i],B2=P[i+1];
+        S.push({x:A.x,y:A.y,r:A.r,c:A.c});
+        if(B2)S.push({x:(A.x+B2.x)/2,y:(A.y+B2.y)/2,r:(A.r+B2.r)/2,c:A.c});
+      }
+      [[1,0],[.8,1],[.45,2]].forEach(function(f){
+        for(var j=S.length-1;j>=0;j--){var s=S[j];g.fillStyle=PS[s.c][f[1]];disk(g,s.x,s.y,s.r*f[0])}
+      });
+      /* eyes */
+      var H0=P[0];g.fillStyle='rgb(20,8,6)';
+      [-1,1].forEach(function(s){disk(g,H0.x+H0.px*s*H0.r*.6+Math.cos(H0.a)*H0.r*.2,H0.y+H0.py*s*H0.r*.6+Math.sin(H0.a)*H0.r*.2,u*.22)});
+    }
+    function water(t){
+      wg.clearRect(0,0,W,H);wg.font='12px monospace';wg.textAlign='center';wg.textBaseline='middle';
+      var C=26,CH='.,:`~\'';
+      for(var y=C/2;y<H;y+=C)for(var x=C/2;x<W;x+=C){
+        var v=Math.sin(x*.012+t*.0005)+Math.sin(y*.016-t*.0004)+Math.sin((x+y)*.008+t*.0003);
+        var a=.04+.09*Math.max(0,v/3+.35);
+        wg.fillStyle='rgba(125,255,178,'+a.toFixed(3)+')';
+        wg.fillText(CH[((x*31+y*17)/C|0)%6],x+Math.sin(t*.0008+y)*1.5,y);
+      }
+    }
+    function frame(now){
+      var el=now-last;
+      if(!reduce&&el<22){requestAnimationFrame(frame);return}
+      var dt=Math.min(3,el/16.67||1);last=now;
+      if(now-wt>90){water(now);wt=now}
+      lg.clearRect(0,0,W,H);
+      koi.forEach(function(k){step(k,dt,now);paint(lg,k,now)});
+      var d=lg.getImageData(0,0,cols,rows).data,x,y,o,a,r,g,b,lum,dens,ci,key;
+      pg.clearRect(0,0,W,H);pg.drawImage(wc,0,0,W,H);
+      pg.font='700 '+fs+'px monospace';pg.textAlign='center';pg.textBaseline='middle';
+      for(y=0;y<rows;y++)for(x=0;x<cols;x++){
+        o=(y*cols+x)*4;a=d[o+3];if(a<24)continue;
+        r=d[o];g=d[o+1];b=d[o+2];lum=(r*.3+g*.59+b*.11)/255;
+        dens=(a/255)*(.22+.9*lum);if(dens<.07)continue;
+        ci=Math.min(11,(dens*12)|0);if(!ci)continue;
+        key=((r>>5)<<6)|((g>>5)<<3)|(b>>5);
+        if(!Bk[key].length)used.push(key);
+        Bk[key].push(x*cw+cw/2,y*chh+chh/2,ci);
+      }
+      for(var u=0;u<used.length;u++){
+        var arr=Bk[used[u]];pg.fillStyle=FS[used[u]];
+        for(var j=0;j<arr.length;j+=3)pg.fillText(RAMP[arr[j+2]],arr[j],arr[j+1]);
+        arr.length=0;
+      }
+      used.length=0;
+      if(!reduce)requestAnimationFrame(frame);
+    }
+    resize();
+    window.addEventListener('resize',function(){resize();if(reduce)frame(performance.now())});
+    requestAnimationFrame(frame);
+  })();
 
   renderChips();sizeCanvas();ui();requestAnimationFrame(loop);
 })();
